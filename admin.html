@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Descargas por jugador</title>
+	<link rel="icon" type="image/png" href="favicon.png" />
+	<link rel="stylesheet" href="css/slides.css?v44" />
+	<link rel="stylesheet" href="css/admin-dashboard.css?v8" />
+</head>
+<body>
+	<div id="admin-shell" style="display:none;">
+		<header class="admin-dash-header" aria-label="Descargas por jugador">
+			<div class="admin-dash-row1">
+				<div class="admin-dash-brand">
+					<strong>Descargas por jugador</strong>
+					<span class="admin-dash-sub">Lista de participantes → elige uno → CSV o JSON.</span>
+				</div>
+				<div class="admin-dash-actions">
+					<button type="button" id="admin-open-player" class="admin-dash-btn admin-dash-btn--primary">Abrir tarea (nueva ventana)</button>
+					<a class="admin-dash-link" href="index.html">Inicio</a>
+					<button type="button" id="admin-logout" class="admin-dash-btn admin-dash-btn--ghost" style="font-size:11px;">Salir</button>
+				</div>
+			</div>
+		</header>
+		<main id="admin-dashboard-root" aria-label="Descargas por jugador"></main>
+	</div>
+
+	<script>window.__TRUST_ADMIN_PAGE__ = true;</script>
+	<script src="js/lib/helpers.js?v16"></script>
+	<script src="js/lib/minpubsub.src.js?v16"></script>
+	<script src="js/config/trustBackend.js?v2"></script>
+	<script src="js/config/trustBackend.local.js?v1"></script>
+	<script src="js/config/trustMysql.js?v2"></script>
+	<script src="js/core/AppRole.js?v6"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+	<script src="js/auth/TrustAuth.js?v3"></script>
+	<script src="js/auth/TrustLocalAuth.js?v1"></script>
+	<script src="js/auth/TrustStartupGate.js?v5"></script>
+	<script src="js/auth/TrustMysqlBackend.js?v2"></script>
+	<script src="js/auth/TrustSync.js?v5"></script>
+	<script src="js/spec/DPISpec.js?v19"></script>
+	<script src="js/spec/Balanceador.js?v16"></script>
+	<script src="js/dpi/OperatorHUD.js?v17"></script>
+	<script src="js/auth/AdminCloudCore.js?v1"></script>
+	<script src="js/admin/AdminDashboard.js?v16"></script>
+	<script src="js/admin-main.js?v6"></script>
+</body>
+</html>

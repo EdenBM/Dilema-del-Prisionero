@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>Genetic Algorithm - Test</title>
+	<style>
+		body {
+			background: #0a0e27;
+			color: #fff;
+			font-family: monospace;
+			margin: 0;
+			padding: 20px;
+		}
+		
+		.container {
+			max-width: 1200px;
+			margin: 0 auto;
+		}
+		
+		h1 {
+			color: #4089DD;
+			border-bottom: 2px solid #4089DD;
+			padding-bottom: 10px;
+		}
+		
+		.controls {
+			margin: 20px 0;
+			padding: 15px;
+			background: rgba(64, 137, 221, 0.1);
+			border-left: 3px solid #4089DD;
+			border-radius: 4px;
+		}
+		
+		button {
+			background: #4089DD;
+			color: #fff;
+			border: none;
+			padding: 8px 16px;
+			margin-right: 10px;
+			cursor: pointer;
+			border-radius: 4px;
+			font-weight: bold;
+			font-family: monospace;
+		}
+		
+		button:hover {
+			background: #2563cc;
+		}
+		
+		.stats {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 15px;
+			margin: 20px 0;
+		}
+		
+		.stat-box {
+			background: rgba(64, 137, 221, 0.2);
+			padding: 15px;
+			border-radius: 4px;
+			border: 1px solid #4089DD;
+		}
+		
+		.stat-label {
+			color: #aaa;
+			font-size: 12px;
+			margin-bottom: 5px;
+		}
+		
+		.stat-value {
+			color: #4089DD;
+			font-size: 20px;
+			font-weight: bold;
+		}
+		
+		#log {
+			background: #111;
+			padding: 15px;
+			border-radius: 4px;
+			height: 300px;
+			overflow-y: auto;
+			font-size: 12px;
+			border: 1px solid #333;
+			margin: 20px 0;
+		}
+		
+		.log-line {
+			padding: 3px 0;
+			border-bottom: 1px solid #222;
+		}
+		
+		.log-generation {
+			color: #86C448;
+		}
+		
+		.log-fitness {
+			color: #FF75FF;
+		}
+		
+		.log-improvement {
+			color: #efc701;
+		}
+		
+		.dna-display {
+			background: #111;
+			padding: 10px;
+			border-radius: 4px;
+			font-size: 12px;
+			margin: 10px 0;
+			overflow-x: auto;
+		}
+		
+		.dna-bit {
+			display: inline-block;
+			width: 20px;
+			height: 20px;
+			margin: 2px;
+			text-align: center;
+			line-height: 20px;
+			border-radius: 2px;
+			cursor: pointer;
+			font-weight: bold;
+		}
+		
+		.dna-0 {
+			background: #4089DD;
+			color: #fff;
+		}
+		
+		.dna-1 {
+			background: #FF5E5E;
+			color: #fff;
+		}
+		
+		.info-box {
+			background: rgba(138, 43, 226, 0.1);
+			border-left: 3px solid #a52be2;
+			padding: 15px;
+			margin: 20px 0;
+			border-radius: 4px;
+			font-size: 12px;
+			line-height: 1.6;
+		}
+		
+		code {
+			background: #1a1a2e;
+			padding: 2px 6px;
+			border-radius: 2px;
+			color: #86C448;
+		}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>🧬 Genetic Algorithm - Prisoner's Dilemma Test</h1>
+		
+		<div class="info-box">
+			<strong>ℹ️ Información:</strong><br>
+			Este test ejecuta un motor de algoritmo genético que evoluciona estrategias para el Dilema del Prisionero.<br>
+			<strong>Cromosoma:</strong> Array binario de 10-20 bits (0=COOPERATE, 1=CHEAT)<br>
+			<strong>Fitness:</strong> Suma de payoffs en torneos contra otros individuos<br>
+			<strong>Operadores:</strong> Mutación (5%), Cruzamiento de 2-puntos, Selección top 50%
+		</div>
+		
+		<div class="controls">
+			<button onclick="startEvolution()">▶ START</button>
+			<button onclick="pauseEvolution()">⏸ PAUSE</button>
+			<button onclick="resetEvolution()">↻ RESET</button>
+			<button onclick="exportStats()">📊 EXPORT STATS</button>
+		</div>
+		
+		<div class="stats">
+			<div class="stat-box">
+				<div class="stat-label">Generation</div>
+				<div class="stat-value" id="stat-gen">0</div>
+			</div>
+			<div class="stat-box">
+				<div class="stat-label">Max Fitness</div>
+				<div class="stat-value" id="stat-max">0</div>
+			</div>
+			<div class="stat-box">
+				<div class="stat-label">Avg Fitness</div>
+				<div class="stat-value" id="stat-avg">0</div>
+			</div>
+			<div class="stat-box">
+				<div class="stat-label">Min Fitness</div>
+				<div class="stat-value" id="stat-min">0</div>
+			</div>
+			<div class="stat-box">
+				<div class="stat-label">Population Size</div>
+				<div class="stat-value" id="stat-pop">50</div>
+			</div>
+		</div>
+		
+		<h3>📋 Mejor Individuo (Max Fitness)</h3>
+		<div class="dna-display" id="best-dna"></div>
+		<p>ID: <code id="best-id"></code></p>
+		<p>Generation: <code id="best-gen"></code></p>
+		
+		<h3>📝 Log de Ejecución</h3>
+		<div id="log"></div>
+	</div>
+	
+	<!-- Load dependencies -->
+	<script src="js/lib/minpubsub.src.js"></script>
+	<script src="js/sims/PD.js"></script>
+	<script src="js/sims/GeneticAlgorithm.js"></script>
+	
+	<script>
+		var engine = null;
+		var isRunning = false;
+		
+		// Sistema de logging personalizado
+		var logs = [];
+		function log(message, type) {
+			type = type || 'normal';
+			var timestamp = new Date().toLocaleTimeString();
+			logs.push({timestamp: timestamp, message: message, type: type});
+			
+			// Mantiene solo últimas 100 líneas
+			if(logs.length > 100) logs.shift();
+			
+			// Actualiza display
+			updateLogDisplay();
+		}
+		
+		function updateLogDisplay() {
+			var logDiv = document.getElementById('log');
+			logDiv.innerHTML = '';
+			logs.forEach(function(l) {
+				var line = document.createElement('div');
+				line.className = 'log-line log-' + l.type;
+				line.innerHTML = '<strong>[' + l.timestamp + ']</strong> ' + l.message;
+				logDiv.appendChild(line);
+			});
+			logDiv.scrollTop = logDiv.scrollHeight;
+		}
+		
+		function initEngine() {
+			engine = new EvolutionEngine({
+				size: 50,
+				dnaLength: 10,
+				tournamentSize: 5,
+				generationDuration: 100,
+				onGenerationComplete: function(stats) {
+					updateStats(stats);
+					log('Gen ' + stats.generation + ' ✓ | Max: ' + stats.max.toFixed(1) + ' | Avg: ' + stats.avg.toFixed(1), 'generation');
+					updateBestIndividual();
+				}
+			});
+			
+			log('🔧 Engine inicializado | Pop: ' + engine.population.size + ', DNA: ' + engine.population.dnaLength);
+		}
+		
+		function startEvolution() {
+			if(!engine) initEngine();
+			if(!isRunning) {
+				engine.start();
+				isRunning = true;
+				log('▶ Evolución iniciada...', 'normal');
+			}
+		}
+		
+		function pauseEvolution() {
+			if(isRunning) {
+				engine.pause();
+				isRunning = false;
+				log('⏸ Evolución pausada', 'normal');
+			}
+		}
+		
+		function resetEvolution() {
+			isRunning = false;
+			logs = [];
+			initEngine();
+			updateStats({
+				generation: 0,
+				size: 50,
+				max: 0,
+				min: 0,
+				avg: 0
+			});
+			updateLogDisplay();
+			log('↻ Sistema reseteado', 'normal');
+		}
+		
+		function updateStats(stats) {
+			document.getElementById('stat-gen').textContent = stats.generation;
+			document.getElementById('stat-max').textContent = stats.max.toFixed(1);
+			document.getElementById('stat-avg').textContent = stats.avg.toFixed(1);
+			document.getElementById('stat-min').textContent = stats.min.toFixed(1);
+		}
+		
+		function updateBestIndividual() {
+			if(!engine || !engine.population) return;
+			
+			engine.population.sortByFitness();
+			var best = engine.population.individuals[0];
+			
+			// Muestra cromosoma
+			var dnaHtml = '';
+			best.dna.forEach(function(bit, idx) {
+				dnaHtml += '<span class="dna-bit dna-' + bit + '" title="Bit ' + idx + '">' + bit + '</span>';
+			});
+			document.getElementById('best-dna').innerHTML = dnaHtml;
+			document.getElementById('best-id').textContent = best.id;
+			document.getElementById('best-gen').textContent = best.generation;
+		}
+		
+		function exportStats() {
+			if(!engine) return;
+			
+			var stats = {
+				timestamp: new Date().toISOString(),
+				generations: engine.history,
+				bestIndividual: null,
+				finalPopulation: null
+			};
+			
+			// Obtiene mejor individuo
+			engine.population.sortByFitness();
+			var best = engine.population.individuals[0];
+			stats.bestIndividual = {
+				id: best.id,
+				dna: best.dna,
+				fitness: best.fitness,
+				generation: best.generation
+			};
+			
+			// Exporta como JSON
+			var json = JSON.stringify(stats, null, 2);
+			var blob = new Blob([json], {type: 'application/json'});
+			var url = URL.createObjectURL(blob);
+			var a = document.createElement('a');
+			a.href = url;
+			a.download = 'genetic_stats_' + Date.now() + '.json';
+			a.click();
+			URL.revokeObjectURL(url);
+			
+			log('📊 Estadísticas exportadas a JSON', 'normal');
+		}
+		
+		// Inicializa al cargar
+		window.onload = function() {
+			log('✓ Sistema listo. Haz click en START para comenzar.', 'normal');
+		};
+	</script>
+</body>
+</html>
